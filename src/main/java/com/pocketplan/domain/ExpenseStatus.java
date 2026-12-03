@@ -1,4 +1,4 @@
-package com.pocketplan.model;
+package com.pocketplan.domain;
 
 public enum ExpenseStatus {
     PLANNED, PENDING, PAID, CANCELLED

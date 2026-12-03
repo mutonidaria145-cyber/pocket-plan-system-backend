@@ -2,7 +2,7 @@ package com.pocketplan.service;
 
 
 
-import com.pocketplan.model.ExpenseStatus;
+import com.pocketplan.domain.ExpenseStatus;
 import com.pocketplan.repository.CardRepository;
 import com.pocketplan.repository.ExpenseRepository;
 import com.pocketplan.repository.SpendingReviewRepository;

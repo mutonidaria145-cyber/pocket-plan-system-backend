@@ -1,7 +1,7 @@
 package com.pocketplan.controller;
 
-import com.pocketplan.model.Expense;
-import com.pocketplan.model.ExpenseStatus;
+import com.pocketplan.domain.Expense;
+import com.pocketplan.domain.ExpenseStatus;
 import com.pocketplan.service.ExpenseService;
 import org.springframework.data.domain.Page;
 
@@ -27,38 +27,33 @@ public class ExpenseController {
         this.expenseService = expenseService;
     }
 
-    @RequestMapping(value = "/save", method = RequestMethod.POST)
+    @PostMapping("/save")
     public ResponseEntity<String> save(@RequestBody Expense expense) {
         String message = expenseService.save(expense);
 
         if (message.equals("Expense date cannot be in the past")) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(message);
-        
-        } else if (message.equals("Wallet already has an expense planned on that date")) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(message);
-        } else {
-            return ResponseEntity.status(HttpStatus.CREATED).body(message);
         }
+        if (message.equals("Wallet already has an expense planned on that date")) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(message);
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(message);
     }
 
-    @RequestMapping(value = "/all", method = RequestMethod.GET)
+    @GetMapping("/all")
     public ResponseEntity<List<Expense>> findAll() {
         List<Expense> expenses = expenseService.findAll();
         return ResponseEntity.ok(expenses);
     }
 
-    @RequestMapping(value = "/{id}", method = RequestMethod.GET)
+    @GetMapping("/{id}")
     public ResponseEntity<?> findById(@PathVariable UUID id) {
-      
         Optional<Expense> expense = expenseService.findById(id);
-
-      
-        if (expense.isPresent()) {
-            return ResponseEntity.ok(expense.get());
-        } else {
+        if (expense.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body("The expense with that id does not exist");
         }
+        return ResponseEntity.ok(expense.get());
     }
 
     @PutMapping("/update/{id}")
@@ -66,35 +61,31 @@ public class ExpenseController {
         String message = expenseService.update(id, expense);
 
         if (message.contains("does not exist")) {
-      
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(message);
-        } else {
-            return ResponseEntity.ok(message);
         }
+        return ResponseEntity.ok(message);
     }
 
-    @RequestMapping(value = "/delete/{id}", method = RequestMethod.DELETE)
-   
+    @DeleteMapping("/delete/{id}")
     public ResponseEntity<String> delete(@PathVariable UUID id) {
         String message = expenseService.delete(id);
 
         if (message.contains("does not exist")) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(message);
-        } else if (message.contains("spending reviews")) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(message);
-        } else {
-            return ResponseEntity.ok(message);
         }
+        if (message.contains("spending reviews")) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(message);
+        }
+        return ResponseEntity.ok(message);
     }
 
-    @RequestMapping(value = "/by-status", method = RequestMethod.GET)
+    @GetMapping("/by-status")
     public ResponseEntity<List<Expense>> byStatus(@RequestParam ExpenseStatus status) {
         List<Expense> expenses = expenseService.findByStatus(status);
-       
         return ResponseEntity.ok(expenses);
     }
 
-    @RequestMapping(value = "/between", method = RequestMethod.GET)
+    @GetMapping("/between")
     public ResponseEntity<List<Expense>> between(
             @RequestParam String start,
             @RequestParam String end) {
@@ -106,7 +97,7 @@ public class ExpenseController {
         return ResponseEntity.ok(expenses);
     }
 
-    @RequestMapping(value = "/{id}/status", method = RequestMethod.PATCH)
+    @PatchMapping("/{id}/status")
     public ResponseEntity<String> updateStatus(
             @PathVariable UUID id,
             @RequestParam ExpenseStatus status) {
@@ -115,23 +106,22 @@ public class ExpenseController {
 
         if (message.contains("does not exist")) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(message);
-        } else if (message.startsWith("Cannot change")) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(message);
-        } else {
-            return ResponseEntity.ok(message);
         }
+        if (message.startsWith("Cannot change")) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(message);
+        }
+        return ResponseEntity.ok(message);
     }
 
-    @RequestMapping(value = "/stats/by-status", method = RequestMethod.GET)
+    @GetMapping("/stats/by-status")
     public ResponseEntity<List<Object[]>> statsByStatus() {
         List<Object[]> stats = expenseService.countByStatus();
         return ResponseEntity.ok(stats);
     }
 
-    @RequestMapping(value = "/cancel-day", method = RequestMethod.PATCH)
+    @PatchMapping("/cancel-day")
     public ResponseEntity<String> cancelDay(
-           
-        @RequestParam UUID walletId,
+            @RequestParam UUID walletId,
             @RequestParam String date) {
 
         LocalDate parsedDate = LocalDate.parse(date);
@@ -139,14 +129,11 @@ public class ExpenseController {
 
         if (message.contains("does not exist")) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(message);
-        } else {
-            return ResponseEntity.ok(message);
         }
+        return ResponseEntity.ok(message);
     }
 
-    // pagination endpoint
     @GetMapping("/page")
-   
     public ResponseEntity<Page<Expense>> findPage(Pageable pageable) {
         return ResponseEntity.ok(expenseService.findPage(pageable));
     }

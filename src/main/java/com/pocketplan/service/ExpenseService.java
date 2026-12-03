@@ -1,7 +1,7 @@
 package com.pocketplan.service;
 
-import com.pocketplan.model.Expense;
-import com.pocketplan.model.ExpenseStatus;
+import com.pocketplan.domain.Expense;
+import com.pocketplan.domain.ExpenseStatus;
 import com.pocketplan.repository.ExpenseRepository;
 import com.pocketplan.repository.SpendingReviewRepository;
 import com.pocketplan.repository.WalletRepository;
@@ -29,7 +29,6 @@ public class ExpenseService {
         this.walletRepository = walletRepository;
     }
 
-    // D1 - reject past dates and duplicate wallet/date combinations
     public String save(Expense expense) {
         if (expense.getExpenseDate().isBefore(LocalDate.now())) {
             return "Expense date cannot be in the past";
@@ -55,24 +54,22 @@ public class ExpenseService {
         return expenseRepository.findById(id);
     }
 
-    // general update - status is not changed here, use updateStatus
     public String update(UUID id, Expense updatedExpense) {
         Optional<Expense> existing = expenseRepository.findById(id);
-        if (existing.isPresent()) {
-            Expense expense = existing.get();
-            expense.setExpenseDate(updatedExpense.getExpenseDate());
-            expense.setDescription(updatedExpense.getDescription());
-            expense.setAmount(updatedExpense.getAmount());
-            expense.setStudent(updatedExpense.getStudent());
-            expense.setWallet(updatedExpense.getWallet());
-            expenseRepository.save(expense);
-            return "Expense updated successfully";
-        } else {
+        if (existing.isEmpty()) {
             return "The expense with that id does not exist";
         }
+
+        Expense expense = existing.get();
+        expense.setExpenseDate(updatedExpense.getExpenseDate());
+        expense.setDescription(updatedExpense.getDescription());
+        expense.setAmount(updatedExpense.getAmount());
+        expense.setStudent(updatedExpense.getStudent());
+        expense.setWallet(updatedExpense.getWallet());
+        expenseRepository.save(expense);
+        return "Expense updated successfully";
     }
 
-    // E3 - an expense with spending reviews cannot be deleted
     public String delete(UUID id) {
         Optional<Expense> existing = expenseRepository.findById(id);
         if (existing.isEmpty()) {
@@ -95,7 +92,6 @@ public class ExpenseService {
         return expenseRepository.findByExpenseDateBetweenOrderByExpenseDateAsc(start, end);
     }
 
-    // D2 - status can only move in the allowed direction
     public String updateStatus(UUID id, ExpenseStatus newStatus) {
         Optional<Expense> existing = expenseRepository.findById(id);
         if (existing.isEmpty()) {
@@ -139,7 +135,6 @@ public class ExpenseService {
         return cancelledCount + " expenses cancelled";
     }
 
-    // Bonus - expenses page by page
     public Page<Expense> findPage(Pageable pageable) {
         return expenseRepository.findAll(pageable);
     }

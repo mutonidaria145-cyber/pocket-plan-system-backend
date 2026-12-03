@@ -1,7 +1,6 @@
 package com.pocketplan.service;
 
-
-import com.pocketplan.model.Category;
+import com.pocketplan.domain.Category;
 import com.pocketplan.repository.CategoryRepository;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -32,23 +31,23 @@ public class CategoryService {
 
     public String update(UUID id, Category updatedCategory) {
         Optional<Category> existing = categoryRepository.findById(id);
-        if (existing.isPresent()) {
-            Category category = existing.get();
-            category.setName(updatedCategory.getName());
-            categoryRepository.save(category);
-            return "Category updated successfully";
-        } else {
+        if (existing.isEmpty()) {
             return "The category with that id does not exist";
         }
+
+        Category category = existing.get();
+        category.setName(updatedCategory.getName());
+        categoryRepository.save(category);
+        return "Category updated successfully";
     }
 
     public String delete(UUID id) {
-        if (categoryRepository.existsById(id)) {
-            categoryRepository.deleteById(id);
-            return "Category deleted successfully";
-        } else {
+        if (!categoryRepository.existsById(id)) {
             return "The category with that id does not exist";
         }
+
+        categoryRepository.deleteById(id);
+        return "Category deleted successfully";
     }
 
     public List<Category> findUnused() {

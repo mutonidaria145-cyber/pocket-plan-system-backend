@@ -1,7 +1,7 @@
 package com.pocketplan.controller;
 
 
-import com.pocketplan.model.Category;
+import com.pocketplan.domain.Category;
 import com.pocketplan.service.CategoryService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,26 +20,25 @@ public class CategoryController {
         this.categoryService = categoryService;
     }
 
-    @RequestMapping(value = "/save", method = RequestMethod.POST)
+    @PostMapping("/save")
     public ResponseEntity<String> save(@RequestBody Category category) {
         String message = categoryService.save(category);
         return ResponseEntity.status(HttpStatus.CREATED).body(message);
     }
 
-    @RequestMapping(value = "/all", method = RequestMethod.GET)
+    @GetMapping("/all")
     public ResponseEntity<List<Category>> findAll() {
         List<Category> categories = categoryService.findAll();
         return ResponseEntity.ok(categories);
     }
 
-    @RequestMapping(value = "/{id}", method = RequestMethod.GET)
+    @GetMapping("/{id}")
     public ResponseEntity<?> findById(@PathVariable UUID id) {
         Optional<Category> category = categoryService.findById(id);
-        if (category.isPresent()) {
-            return ResponseEntity.ok(category.get());
-        } else {
+        if (category.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("The category with that id does not exist");
         }
+        return ResponseEntity.ok(category.get());
     }
 
     @PutMapping("/update/{id}")
@@ -47,22 +46,20 @@ public class CategoryController {
         String message = categoryService.update(id, category);
         if (message.contains("does not exist")) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(message);
-        } else {
-            return ResponseEntity.ok(message);
         }
+        return ResponseEntity.ok(message);
     }
 
-    @RequestMapping(value = "/delete/{id}", method = RequestMethod.DELETE)
+    @DeleteMapping("/delete/{id}")
     public ResponseEntity<String> delete(@PathVariable UUID id) {
         String message = categoryService.delete(id);
         if (message.contains("does not exist")) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(message);
-        } else {
-            return ResponseEntity.ok(message);
         }
+        return ResponseEntity.ok(message);
     }
 
-    @RequestMapping(value = "/unused", method = RequestMethod.GET)
+    @GetMapping("/unused")
     public ResponseEntity<List<Category>> unused() {
         List<Category> unusedCategories = categoryService.findUnused();
         return ResponseEntity.ok(unusedCategories);

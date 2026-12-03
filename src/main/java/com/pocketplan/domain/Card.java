@@ -1,22 +1,16 @@
 
-package com.pocketplan.model;
-
-//Import tools for creating a database table
+package com.pocketplan.domain;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.UuidGenerator;
-
 import java.util.UUID;
 
-//This class represents the card table 
 @Entity
 @Table(name = "card")
 public class Card {
-
-    //Unique ID for each card
 
     @Id
     @GeneratedValue

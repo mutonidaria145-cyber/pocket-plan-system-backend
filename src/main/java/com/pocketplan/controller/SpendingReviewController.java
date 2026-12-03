@@ -1,7 +1,7 @@
 package com.pocketplan.controller;
 
 
-import com.pocketplan.model.SpendingReview;
+import com.pocketplan.domain.SpendingReview;
 import com.pocketplan.service.SpendingReviewService;
 import org.springframework.http.HttpStatus;
 
@@ -20,35 +20,30 @@ public class SpendingReviewController {
         this.spendingReviewService = spendingReviewService;
     }
 
-    @RequestMapping(value = "/save", method = RequestMethod.POST)
-    
+    @PostMapping("/save")
     public ResponseEntity<String> save(@RequestParam UUID expenseId, @RequestBody SpendingReview review) {
         String message = spendingReviewService.save(expenseId, review);
         if (message.equals("The expense with that id does not exist")) {
-        
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(message);
-        } else if (message.equals("Spending reviews are only for PAID expenses")) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(message);
-        } else {
-            return ResponseEntity.status(HttpStatus.CREATED).body(message);
         }
+        if (message.equals("Spending reviews are only for PAID expenses")) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(message);
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(message);
     }
 
-    @RequestMapping(value = "/student/{phone}", method = RequestMethod.GET)
-   
+    @GetMapping("/student/{phone}")
     public ResponseEntity<List<SpendingReview>> byPhone(@PathVariable String phone) {
         List<SpendingReview> reviews = spendingReviewService.findByStudentPhone(phone);
         return ResponseEntity.ok(reviews);
     }
 
-    @RequestMapping(value = "/delete/{id}", method = RequestMethod.DELETE)
+    @DeleteMapping("/delete/{id}")
     public ResponseEntity<String> delete(@PathVariable UUID id) {
-      
         String message = spendingReviewService.delete(id);
         if (message.contains("does not exist")) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(message);
-        } else {
-            return ResponseEntity.ok(message);
         }
+        return ResponseEntity.ok(message);
     }
 }

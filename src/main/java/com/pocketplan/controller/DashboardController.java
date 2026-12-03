@@ -16,7 +16,7 @@ public class DashboardController {
         this.dashboardService = dashboardService;
     }
 
-    @RequestMapping(value = "/summary", method = RequestMethod.GET)
+    @GetMapping("/summary")
     public ResponseEntity<Map<String, Long>> summary() {
         Map<String, Long> summaryData = dashboardService.summary();
         return ResponseEntity.ok(summaryData);

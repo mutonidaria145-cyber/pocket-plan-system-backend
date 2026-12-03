@@ -1,6 +1,6 @@
 package com.pocketplan.service;
 
-import com.pocketplan.model.Card;
+import com.pocketplan.domain.Card;
 import com.pocketplan.repository.CardRepository;
 
 import org.springframework.stereotype.Service;
@@ -14,47 +14,42 @@ public class CardService {
     private final CardRepository cardRepository;
 
     public CardService(CardRepository cardRepository) {
-  
         this.cardRepository = cardRepository;
     }
 
     public String save(Card card) {
         cardRepository.save(card);
         return "Card saved successfully";
-   
     }
 
     public List<Card> findAll() {
         return cardRepository.findAll();
     }
 
-   
     public Optional<Card> findById(UUID id) {
         return cardRepository.findById(id);
     }
 
     public String update(UUID id, Card updatedCard) {
         Optional<Card> existing = cardRepository.findById(id);
-        if (existing.isPresent()) {
-            Card card = existing.get();
-            card.setCardNumber(updatedCard.getCardNumber());
-       
-            card.setBankName(updatedCard.getBankName());
-            cardRepository.save(card);
-            return "Card updated successfully";
-        } else {
+        if (existing.isEmpty()) {
             return "The card with that id does not exist";
         }
+
+        Card card = existing.get();
+        card.setCardNumber(updatedCard.getCardNumber());
+        card.setBankName(updatedCard.getBankName());
+        cardRepository.save(card);
+        return "Card updated successfully";
     }
 
     public String delete(UUID id) {
-        if (cardRepository.existsById(id)) {
-            cardRepository.deleteById(id);
-     
-            return "Card deleted successfully";
-        } else {
+        if (!cardRepository.existsById(id)) {
             return "The card with that id does not exist";
         }
+
+        cardRepository.deleteById(id);
+        return "Card deleted successfully";
     }
 
     public List<Card> findFreeCards() {

@@ -1,11 +1,9 @@
 package com.pocketplan.repository;
 
-import com.pocketplan.model.Expense;
-import com.pocketplan.model.SpendingReview;
+import com.pocketplan.domain.Expense;
+import com.pocketplan.domain.SpendingReview;
 import org.springframework.data.jpa.repository.JpaRepository;
-
 import org.springframework.data.jpa.repository.Query;
-
 import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.UUID;

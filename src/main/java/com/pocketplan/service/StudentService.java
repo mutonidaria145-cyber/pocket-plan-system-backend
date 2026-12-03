@@ -1,11 +1,7 @@
 package com.pocketplan.service;
 
-
-
-
-import com.pocketplan.model.Student;
+import com.pocketplan.domain.Student;
 import com.pocketplan.repository.StudentRepository;
-
 import com.pocketplan.repository.WalletRepository;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -38,36 +34,32 @@ public class StudentService {
 
     public String update(UUID id, Student updatedStudent) {
         Optional<Student> existing = studentRepository.findById(id);
-        if (existing.isPresent()) {
-            Student student = existing.get();
-           
-            student.setFirstName(updatedStudent.getFirstName());
-            student.setLastName(updatedStudent.getLastName());
-           
-            student.setPhone(updatedStudent.getPhone());
-            student.setEmail(updatedStudent.getEmail());
-            studentRepository.save(student);
-            return "Student updated successfully";
-        } else {
+        if (existing.isEmpty()) {
             return "The student with that id does not exist";
         }
+
+        Student student = existing.get();
+        student.setFirstName(updatedStudent.getFirstName());
+        student.setLastName(updatedStudent.getLastName());
+        student.setPhone(updatedStudent.getPhone());
+        student.setEmail(updatedStudent.getEmail());
+        studentRepository.save(student);
+        return "Student updated successfully";
     }
 
     public String delete(UUID id) {
-        if (studentRepository.existsById(id)) {
-      
-            studentRepository.deleteById(id);
-            return "Student deleted successfully";
-        } else {
+        if (!studentRepository.existsById(id)) {
             return "The student with that id does not exist";
         }
+
+        studentRepository.deleteById(id);
+        return "Student deleted successfully";
     }
 
     public List<Student> findByLastName(String lastName) {
         return studentRepository.findByLastNameIgnoreCaseOrderByFirstNameAsc(lastName);
     }
 
-  
     public boolean walletExists(UUID walletId) {
         return walletRepository.existsById(walletId);
     }

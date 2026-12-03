@@ -1,15 +1,11 @@
 package com.pocketplan.service;
 
-
-import com.pocketplan.model.Card;
-import com.pocketplan.model.Category;
-
-import com.pocketplan.model.Wallet;
+import com.pocketplan.domain.Card;
+import com.pocketplan.domain.Category;
+import com.pocketplan.domain.Wallet;
 import com.pocketplan.repository.CardRepository;
-
 import com.pocketplan.repository.CategoryRepository;
 import com.pocketplan.repository.WalletRepository;
-
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
@@ -26,7 +22,6 @@ public class WalletService {
                          CategoryRepository categoryRepository,
                          CardRepository cardRepository) {
         this.walletRepository = walletRepository;
-   
         this.categoryRepository = categoryRepository;
         this.cardRepository = cardRepository;
     }
@@ -46,41 +41,34 @@ public class WalletService {
 
     public String update(UUID id, Wallet updatedWallet) {
         Optional<Wallet> existing = walletRepository.findById(id);
-        if (existing.isPresent()) {
-            Wallet wallet = existing.get();
-        
-            wallet.setWalletName(updatedWallet.getWalletName());
-          
-            wallet.setProvider(updatedWallet.getProvider());
-            wallet.setMonthlyLimit(updatedWallet.getMonthlyLimit());
-           
-            wallet.setCard(updatedWallet.getCard());
-            walletRepository.save(wallet);
-            return "Wallet updated successfully";
-        } else {
+        if (existing.isEmpty()) {
             return "The wallet with that id does not exist";
         }
+
+        Wallet wallet = existing.get();
+        wallet.setWalletName(updatedWallet.getWalletName());
+        wallet.setProvider(updatedWallet.getProvider());
+        wallet.setMonthlyLimit(updatedWallet.getMonthlyLimit());
+        wallet.setCard(updatedWallet.getCard());
+        walletRepository.save(wallet);
+        return "Wallet updated successfully";
     }
 
     public String delete(UUID id) {
-        if (walletRepository.existsById(id)) {
-            walletRepository.deleteById(id);
-      
-            return "Wallet deleted successfully";
-      
-        } else {
+        if (!walletRepository.existsById(id)) {
             return "The wallet with that id does not exist";
         }
+
+        walletRepository.deleteById(id);
+        return "Wallet deleted successfully";
     }
 
     public List<Wallet> findByCategoryName(String name) {
         return walletRepository.findByCategoryName(name);
     }
 
-
     public String addCategory(UUID walletId, UUID categoryId) {
         Optional<Wallet> walletOptional = walletRepository.findById(walletId);
-      
         if (walletOptional.isEmpty()) {
             return "The wallet with that id does not exist";
         }
@@ -93,7 +81,6 @@ public class WalletService {
         Wallet wallet = walletOptional.get();
         Category category = categoryOptional.get();
 
-       
         if (wallet.getCategories().contains(category)) {
             return "The wallet already has that category";
         }
@@ -103,31 +90,25 @@ public class WalletService {
         return "Category added to the wallet";
     }
 
-    
     public String moveCard(UUID walletId, int cardNumber) {
         Optional<Wallet> walletOptional = walletRepository.findById(walletId);
-      
         if (walletOptional.isEmpty()) {
             return "The wallet with that id does not exist";
         }
 
-      
         Optional<Card> cardOptional = cardRepository.findByCardNumber(cardNumber);
         if (cardOptional.isEmpty()) {
             return "The card with that cardNumber does not exist";
         }
 
         Wallet wallet = walletOptional.get();
-       
         Card newCard = cardOptional.get();
 
-        
         if (walletRepository.existsByCard(newCard) && !newCard.equals(wallet.getCard())) {
             return "That card is linked to another wallet";
         }
 
         wallet.setCard(newCard);
-       
         walletRepository.save(wallet);
         return "Card changed successfully";
     }

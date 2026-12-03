@@ -1,4 +1,4 @@
-package com.pocketplan.model;
+package com.pocketplan.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -8,7 +8,6 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.UuidGenerator;
 import java.util.UUID;
 
-// This class creates the student table in the database
 @Entity
 @Table(name = "student")
 public class Student {
@@ -26,7 +25,6 @@ public class Student {
 
     private String email;
 
-    // This constructor creates an empty student
     public Student() {
     }
 

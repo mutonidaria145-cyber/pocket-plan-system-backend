@@ -1,8 +1,8 @@
 package com.pocketplan.service;
 
-import com.pocketplan.model.Expense;
-import com.pocketplan.model.ExpenseStatus;
-import com.pocketplan.model.SpendingReview;
+import com.pocketplan.domain.Expense;
+import com.pocketplan.domain.ExpenseStatus;
+import com.pocketplan.domain.SpendingReview;
 import com.pocketplan.repository.ExpenseRepository;
 import com.pocketplan.repository.SpendingReviewRepository;
 import org.springframework.stereotype.Service;
@@ -23,7 +23,6 @@ public class SpendingReviewService {
         this.expenseRepository = expenseRepository;
     }
 
-    // E1 - only PAID expenses can have spending reviews
     public String save(UUID expenseId, SpendingReview review) {
         Optional<Expense> expenseOptional = expenseRepository.findById(expenseId);
 
@@ -48,11 +47,11 @@ public class SpendingReviewService {
     }
 
     public String delete(UUID id) {
-        if (spendingReviewRepository.existsById(id)) {
-            spendingReviewRepository.deleteById(id);
-            return "Spending review deleted successfully";
-        } else {
+        if (!spendingReviewRepository.existsById(id)) {
             return "The spending review with that id does not exist";
         }
+
+        spendingReviewRepository.deleteById(id);
+        return "Spending review deleted successfully";
     }
 }
